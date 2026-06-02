@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Klasifikasi Kematangan Buah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --border: #2a2a2a;
+      --accent: #c8f55a;
+      --text: #f0f0f0;
+      --muted: #888;
+      --matang: #2ecc71;
+      --busuk: #e74c3c;
+      --mentah: #f39c12;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .badge {
+      background: var(--border);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 5rem 3rem 3rem;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 3rem;
+      line-height: 1.7;
+    }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+      padding: 3.5rem 2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      background: var(--card);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: #1f1f1f;
+    }
+    .upload-zone input { display: none; }
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .upload-zone h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .upload-zone p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .btn-upload {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: var(--accent);
+      color: #0f0f0f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      padding: 0.75rem 2rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .btn-upload:hover { opacity: 0.85; transform: scale(1.03); }
+
+    /* PREVIEW */
+    #preview-section {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 3rem;
+      display: none;
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .preview-img {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .preview-img img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* RESULT CARD */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+    }
+    .result-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    /* TOP RESULT */
+    .top-result {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-emoji { font-size: 3rem; }
+    .top-info h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .confidence-big {
+      margin-left: auto;
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* BAR LIST */
+    .bar-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .bar-item {}
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 0.3rem;
+      color: var(--muted);
+    }
+    .bar-header span:first-child { color: var(--text); }
+    .bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0;
+    }
+
+    /* LOADING */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 4rem;
+    }
+
+    @media (max-width: 640px) {
+      header, .hero, #preview-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .preview-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Fruit<span>AI</span></div>
+  <div class="badge">Random Forest · 9 Kelas · 83% Akurasi</div>
+</header>
+
+<section class="hero">
+  <h1>Klasifikasi <em>Kematangan</em><br/>Buah Otomatis</h1>
+  <p>Upload foto buah, sistem akan mendeteksi apakah buah dalam kondisi <strong>mentah</strong>, <strong>matang</strong>, atau <strong>busuk</strong> menggunakan algoritma Random Forest.</p>
+
+  <div class="upload-zone" id="dropZone">
+    <input type="file" id="fileInput" accept="image/*"/>
+    <h3>Drag & drop gambar buah di sini</h3>
+    <p>Mendukung JPG, PNG, WEBP</p>
+    <button class="btn-upload" onclick="document.getElementById('fileInput').click()">
+      Pilih Gambar
+    </button>
+  </div>
+</section>
+
+<div id="preview-section">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color: var(--muted)">Menganalisis gambar...</p>
+  </div>
+  <div class="preview-grid" id="resultGrid" style="display:none">
+    <div class="preview-img">
+      <img id="previewImg" src="" alt="Preview"/>
+    </div>
+    <div class="result-card">
+      <h2>Hasil Prediksi</h2>
+      <div class="top-result" id="topResult"></div>
+      <div class="bar-list" id="barList"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Tugas Praktikum Kecerdasan Buatan · Random Forest · Klasifikasi Kematangan Buah
+</footer>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const dropZone  = document.getElementById('dropZone');
+  const previewSection = document.getElementById('preview-section');
+
+  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => document.getElementById('previewImg').src = e.target.result;
+    reader.readAsDataURL(file);
+
+    previewSection.style.display = 'block';
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('resultGrid').style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('/predict', { method: 'POST', body: formData })
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('resultGrid').style.display = 'grid';
+        renderResult(data.results);
+      })
+      .catch(() => alert('Terjadi kesalahan saat prediksi.'));
+  }
+
+  function renderResult(results) {
+    const top = results[0];
+
+    // Top result
+    document.getElementById('topResult').innerHTML = `
+      <span class="top-emoji">${top.emoji}</span>
+      <div class="top-info">
+        <h3>${top.label}</h3>
+        <span class="status-pill" style="background:${top.color}22; color:${top.color}">
+          ${top.status.toUpperCase()}
+        </span>
+      </div>
+      <div class="confidence-big">${top.confidence}%</div>
+    `;
+
+    // Bar list
+    document.getElementById('barList').innerHTML = results.map(r => `
+      <div class="bar-item">
+        <div class="bar-header">
+          <span>${r.emoji} ${r.label}</span>
+          <span>${r.confidence}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:${r.color}" data-width="${r.confidence}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    // Animate bars
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }, 100);
+  }
+</script>
+</body>
+</html>

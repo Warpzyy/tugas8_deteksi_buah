@@ -1,0 +1,16 @@
+# Lingkungan Virtual
+.venv/
+venv/
+env/
+__pycache__/
+
+# File Sistem
+.DS_Store
+*.pyc
+
+# Data & Model (Opsional: Jika model besar, jangan di-git)
+dataset/
+*.log
+
+# File konfigurasi lokal
+.env
